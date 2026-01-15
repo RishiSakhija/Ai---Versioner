@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Compare Versions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="watermark">RISHIFORGE</div>
+
+<div class="container">
+    <h2>🔍 Multi-Version Comparison</h2>
+    <p class="subtitle">Side-by-side view of {{ filenames|length }} selected versions</p>
+
+    <div class="comparison-info">
+        <p><strong>Comparing:</strong></p>
+        <ul>
+            {% for f in filenames %}
+            <li>{{ f }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="compare-table">
+            <thead>
+                <tr>
+                    <th class="line-number">#</th>
+                    {% for f in filenames %}
+                    <th class="version-header">{{ f }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in range(max_lines) %}
+                <tr>
+                    <td class="line-number">{{ i + 1 }}</td>
+                    {% for col in contents %}
+                    <td class="content-cell">{{ col[i] if col[i] else '—' }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="compare-note">
+        <p><strong>💡 Note:</strong> For detailed word-level comparison, select only 2 versions.</p>
+    </div>
+
+    <br>
+    <a href="/" class="btn btn-back">⬅ Back to Versions</a>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p>Created By <strong>Rishi Sakhija</strong></p>
+</footer>
+
+</body>
+</html>

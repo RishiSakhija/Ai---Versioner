@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Compare Versions - Diff View</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="watermark">RISHIFORGE</div>
+
+<div class="container">
+    <h2>🔍 Version Comparison - Intelligent Diff</h2>
+    <p class="subtitle">Word-by-word analysis showing exactly what changed</p>
+
+    <div class="comparison-header">
+        <div class="version-info">
+            <span class="version-label">📄 Version 1 (Original)</span>
+            <span class="version-name">{{ file1 }}</span>
+        </div>
+        <div class="version-info">
+            <span class="version-label">📄 Version 2 (Modified)</span>
+            <span class="version-name">{{ file2 }}</span>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="diff-legend">
+        <span class="legend-item">
+            <span class="legend-box added-bg"></span>
+            <span>Added Content</span>
+        </span>
+        <span class="legend-item">
+            <span class="legend-box removed-bg"></span>
+            <span>Removed Content</span>
+        </span>
+        <span class="legend-item">
+            <span class="legend-box modified-bg"></span>
+            <span>Modified (word-level changes)</span>
+        </span>
+        <span class="legend-item">
+            <span class="legend-box unchanged-bg"></span>
+            <span>Unchanged</span>
+        </span>
+    </div>
+
+    <!-- Side-by-Side Diff Display -->
+    <div class="side-by-side-diff">
+        <div class="diff-column">
+            <h3 class="column-header">📄 Version 1</h3>
+            <div class="diff-content-wrapper">
+                {% for item in diff_data %}
+                <div class="diff-row-pair {% if item.type == 'equal' %}equal{% elif item.type == 'delete' %}deleted{% elif item.type == 'insert' %}inserted{% else %}modified{% endif %}">
+                    {% if item.left %}
+                    <div class="diff-sentence">
+                        {{ item.left|safe }}
+                    </div>
+                    {% else %}
+                    <div class="diff-sentence empty">
+                        <span class="empty-marker">—</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="diff-column">
+            <h3 class="column-header">📄 Version 2</h3>
+            <div class="diff-content-wrapper">
+                {% for item in diff_data %}
+                <div class="diff-row-pair {% if item.type == 'equal' %}equal{% elif item.type == 'delete' %}deleted{% elif item.type == 'insert' %}inserted{% else %}modified{% endif %}">
+                    {% if item.right %}
+                    <div class="diff-sentence">
+                        {{ item.right|safe }}
+                    </div>
+                    {% else %}
+                    <div class="diff-sentence empty">
+                        <span class="empty-marker">—</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="diff-summary">
+        <h3>📊 Change Summary</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">{{ diff_data|selectattr('type', 'equalto', 'insert')|list|length }}</span>
+                <span class="stat-label">Sentences Added</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ diff_data|selectattr('type', 'equalto', 'delete')|list|length }}</span>
+                <span class="stat-label">Sentences Removed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ diff_data|selectattr('type', 'equalto', 'modified')|list|length }}</span>
+                <span class="stat-label">Sentences Modified</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ diff_data|selectattr('type', 'equalto', 'equal')|list|length }}</span>
+                <span class="stat-label">Sentences Unchanged</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Analysis Section -->
+    <div class="analysis-section">
+        <h3>🤖 AI-Powered Analysis</h3>
+        <p style="color: #c5d1e0; margin-bottom: 15px;">Get intelligent insights about which version is better and why.</p>
+        <button class="btn-analyze" disabled style="cursor: not-allowed; opacity: 0.6;">
+            🔍 Coming Soon - AI Analysis Feature
+        </button>
+        <div class="coming-soon-note">
+            <p>📌 This feature is under development. We're working on integrating advanced AI analysis to help you determine which version performs better based on clarity, accuracy, and effectiveness.</p>
+        </div>
+    </div>
+
+    <br>
+    <a href="/" class="btn btn-back">⬅ Back to Versions</a>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p>Created By <strong>Rishi Sakhija</strong></p>
+</footer>
+
+</body>
+</html>

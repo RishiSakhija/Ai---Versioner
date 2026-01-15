@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Version</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="watermark">RISHIFORGE</div>
+
+<div class="container">
+    <h2>📄 {{ filename }}</h2>
+    
+    <div class="content-box">
+        <pre class="version-content">{{ content }}</pre>
+    </div>
+
+    <br>
+    <a href="/" class="btn btn-back">⬅ Back to Versions</a>
+</div>
+
+</body>
+</html>

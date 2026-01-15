@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Versioner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="watermark">RISHIFORGE</div>
+
+<div class="container">
+    <!-- Demo Mode Banner -->
+    <div class="demo-banner">
+        <div class="demo-icon">🚀</div>
+        <div class="demo-content">
+            <strong>Public Demo Mode - Important Notice</strong>
+            <p>✅ Your data is private to your browser session. Each visitor gets isolated storage.</p>
+            <p class="warning-text">⚠️ <strong>Warning:</strong> All saved files will be permanently removed when you close your browser. Save important content elsewhere!</p>
+        </div>
+    </div>
+
+    <h1>🤖 AI Versioner</h1>
+    <p class="subtitle">Human-Controlled AI Workflows</p>
+
+    <!-- HOW IT WORKS SECTION -->
+    <div class="info-section">
+        <h3>💡 What Is AI Versioner?</h3>
+        <p class="info-text">
+            AI Versioner is your <strong>version control system for AI outputs</strong>. Just like Git tracks code changes, 
+            AI Versioner helps you save, organize, and compare different iterations of AI-generated content from 
+            ChatGPT, Claude, Gemini, and other AI tools.
+        </p>
+        
+        <div class="how-it-works">
+            <div class="step">
+                <span class="step-number">1️⃣</span>
+                <div class="step-content">
+                    <strong>Save AI Outputs</strong>
+                    <p>Copy-paste responses from any AI tool and save them with custom names</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2️⃣</span>
+                <div class="step-content">
+                    <strong>Never Lose Data</strong>
+                    <p>All versions are timestamped and stored during your session</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3️⃣</span>
+                <div class="step-content">
+                    <strong>Compare & Track Changes</strong>
+                    <p>View multiple versions side-by-side to see how outputs evolved</p>
+                </div>
+            </div>
+        </div>
+        
+        <p class="info-highlight">
+            🎯 <strong>Why Use This?</strong> AI tools don't save history across sessions. Important iterations get lost. 
+            AI Versioner gives you full control over your AI workflow, ensuring you never lose valuable content.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="msg {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" class="save-form">
+        <input type="text" name="version_name" placeholder="Version name (optional)" class="input-field">
+        <textarea name="content" placeholder="Paste AI output here..." required class="textarea-field"></textarea>
+        <button type="submit" class="btn-save">💾 Save Version</button>
+    </form>
+
+    <hr>
+
+    <h2>📂 Saved Versions</h2>
+
+    {% if versions %}
+    
+    <!-- VERSION LIST - Each row is independent -->
+    {% for v in versions %}
+    <div class="version-row">
+        <!-- Checkbox for compare (outside any form, we'll use JS or separate handling) -->
+        <input type="checkbox" name="versions" value="{{ v }}" id="check_{{ loop.index }}" class="version-checkbox">
+        <label for="check_{{ loop.index }}" class="version-name">{{ v }}</label>
+
+        <div class="version-actions">
+            <a href="{{ url_for('view_version', filename=v) }}" class="btn btn-view">👁️ View</a>
+            
+            <!-- INDEPENDENT DELETE FORM - NOT nested in anything -->
+            <form method="POST" action="{{ url_for('delete_version', filename=v) }}" class="delete-form" onsubmit="return confirm('Delete this version?')">
+                <button type="submit" class="btn btn-delete">🗑️ Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- COMPARE SECTION - Separate from version rows -->
+    <div class="compare-section">
+        <button type="button" onclick="compareSelected()" class="btn-compare">🔍 Compare Selected (2-5)</button>
+    </div>
+
+    {% else %}
+    <p class="no-versions">No versions saved yet. Start by pasting AI output above!</p>
+    {% endif %}
+
+    <!-- Clear Session Button -->
+    <div class="session-controls">
+        <form method="POST" action="{{ url_for('clear_session') }}" onsubmit="return confirm('This will delete all your saved versions. Continue?')">
+            <button type="submit" class="btn-clear-session">🔄 Clear All & Start Fresh</button>
+        </form>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p>Created By <strong>Rishi Sakhija</strong></p>
+</footer>
+
+<script>
+// Handle compare functionality with JavaScript
+function compareSelected() {
+    const checkboxes = document.querySelectorAll('.version-checkbox:checked');
+    const count = checkboxes.length;
+    
+    if (count < 2 || count > 5) {
+        alert('❌ Please select 2–5 versions to compare.');
+        return;
+    }
+    
+    // Create a form dynamically and submit
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/compare';
+    
+    checkboxes.forEach(cb => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'versions';
+        input.value = cb.value;
+        form.appendChild(input);
+    });
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+</body>
+</html>
